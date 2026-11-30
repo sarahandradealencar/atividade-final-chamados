@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: chamados
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_only_change_me}
+    ports: ["3307:3306"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+  app:
+    build: .
+    depends_on: [db]
+    environment:
+      DB_DSN: mysql:host=db;dbname=chamados;charset=utf8mb4
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_only_change_me}
+    ports: ["8000:8000"]
+volumes:
+  mysql_data:
