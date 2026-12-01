@@ -1,20 +1,22 @@
 # Testes e validação
 
-Executados em ambiente local Docker (PHP 8.3.36/MySQL 8.4). A tabela abaixo separa os casos verificados dos ainda pendentes.
+Validação executada localmente em Docker com PHP 8.3.36 e MySQL 8.4. Rode `bash tests/security-smoke.sh` com os serviços iniciados. O script cria uma conta descartável e restaura o chamado de seed alterado nos testes.
 
-| # | Caso | Esperado | Resultado |
-|---|---|---|---|
-|1|Abrir rota privada sem sessão|Redirecionar para login|Aprovado (302)|
-|2|Login válido com usuário de seed|Abrir sessão|Aprovado (302)|
-|3|Inspecionar hashes|Sem senha em texto puro|Aprovado (hash verificado no banco)|
-|4|ID de chamado alheio|Sem leitura/edição|Pendente|
-|5|Enviar perfil administrador no cadastro|Conta permanece funcionário|Pendente|
-|6|Funcionário acessar ação administrativa|403|Pendente|
-|7|Funcionário alterar status|403|Aprovado (403)|
-|8|Entrada SQL maliciosa|Tratada como dado|Pendente|
-|9|Descrição HTML/JS|Escapada na página|Aprovado (HTML escapado)|
-|10|POST sem/CSRF inválido|400|Aprovado (400 observado na tentativa sem token válido)|
-|11|Editar/excluir alheio ou não pendente|Negado|Pendente|
-|12|Logout e reabrir painel|Exigir login|Pendente|
+| Caso | Resultado observado |
+|---|---|
+|Painel sem sessão|302 para login|
+|Login inválido/válido|401 / 302|
+|Funcionário consulta chamados|Vê os próprios; o chamado alheio não aparece|
+|Cadastro tentando escolher papel administrador|302; conta criada como `funcionario`|
+|Ação de status por funcionário|403|
+|CSRF inválido ao abrir chamado|400|
+|Tentativa de SQL injection no login|401, sem autenticação|
+|Descrição com script|Texto escapado como HTML|
+|Edição do próprio chamado pendente|302 e conteúdo atualizado|
+|Edição/exclusão de chamado alheio|403|
+|Painel do administrador|Exibe chamados de ambas as contas de seed|
+|Mudança de status pelo administrador|302; status conferido no banco e fixture restaurada|
+|Logout e nova visita ao painel|302 para login|
+|Senha armazenada|Hash `$2y$`, sem senha em texto puro|
 
-Também foi confirmada a resposta HTTP 200 para a tela de login, e o banco contém três usuários e três chamados fictícios. Login inválido, CSRF em todas as ações, edição/exclusão por propriedade, cadastro com papel adulterado e logout precisam de testes adicionais.
+O teste automatiza rotas HTTP e consulta o banco local. Não substitui revisão humana, avaliação de acessibilidade/usabilidade, nem revisão de segurança para produção. Limitações e itens não cobertos estão em `SEGURANCA.md`.
