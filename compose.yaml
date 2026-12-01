@@ -15,6 +15,9 @@ services:
       DB_DSN: mysql:host=db;dbname=chamados;charset=utf8mb4
       DB_USER: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_only_change_me}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Trocar123!Admin}
+      SEED_CARLOS_PASSWORD: ${SEED_CARLOS_PASSWORD:-Trocar123!Carlos}
+      SEED_MARIANA_PASSWORD: ${SEED_MARIANA_PASSWORD:-Trocar123!Mariana}
     ports: ["8000:8000"]
 volumes:
   mysql_data:
